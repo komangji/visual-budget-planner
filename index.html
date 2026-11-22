@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KosFlow — Simulator Anggaran Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Splash Screen Loading Animasi -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo">💸</div>
+      <h2>KosFlow</h2>
+      <p>Menyiapkan simulator anggaranmu...</p>
+      <div class="splash-progress">
+        <div class="splash-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <div class="brand-logo">💸</div>
+        <div>
+          <h1>KosFlow</h1>
+          <span class="subtitle">Visual Budget Simulator</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="ambientToggleBtn" class="btn btn-ghost" title="Suara Latar Santai">
+          <span id="ambientIcon">🎵</span>
+          <span class="btn-label">Ambience: OFF</span>
+        </button>
+        <button id="soundToggleBtn" class="btn btn-ghost" title="Aktifkan/Matikan Efek Suara">
+          <span id="soundIcon">🔊</span>
+          <span class="btn-label">SFX: ON</span>
+        </button>
+        <button id="openVideoBtn" class="btn btn-primary-soft">
+          <span>🎬</span>
+          <span>Video Tips Hemat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-wrapper">
+    <!-- Budget Setup Control Bar -->
+    <section class="setup-bar card">
+      <div class="setup-group">
+        <label>Pilih Uang Saku:</label>
+        <div class="preset-pills">
+          <button class="pill active" data-budget="1000000">Rp 1.000.000</button>
+          <button class="pill" data-budget="1500000">Rp 1.500.000</button>
+          <button class="pill" data-budget="2000000">Rp 2.000.000</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <label>Pengali Aksi:</label>
+        <div class="multiplier-pills">
+          <button class="mult-pill active" data-mult="1">1x</button>
+          <button class="mult-pill" data-mult="2">2x</button>
+          <button class="mult-pill" data-mult="3">3x</button>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="nextDayBtn" class="btn btn-secondary">
+          <span>⏭️</span> Lanjut Hari (+1)
+        </button>
+        <button id="resetBtn" class="btn btn-outline">
+          <span>🔄</span> Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- Random Event Banner (Muncul saat Lanjut Hari memicu kejadian tak terduga) -->
+    <section id="eventBanner" class="card event-banner hidden">
+      <div class="event-content">
+        <span id="eventBadge" class="event-badge">Kejadian Tak Terduga</span>
+        <h4 id="eventTitle">Judul Kejadian</h4>
+        <p id="eventDesc">Deskripsi kejadian anak kos.</p>
+      </div>
+      <div class="event-actions">
+        <button id="acceptEventBtn" class="btn btn-primary-soft">Terapkan</button>
+        <button id="skipEventBtn" class="btn btn-outline">Lewati</button>
+      </div>
+    </section>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+      <!-- Left Column: Wallet Health, Character & Insights -->
+      <div class="left-column">
+        <section id="walletCard" class="card wallet-card">
+          <div class="wallet-header">
+            <span id="statusBadge" class="badge badge-safe">Aman Terkendali</span>
+            <span class="day-counter">Hari ke-<strong id="dayDisplay">1</strong> / 30</span>
+          </div>
+
+          <!-- Dynamic Character Avatar (Klik untuk interaksi & suara!) -->
+          <div class="character-stage">
+            <div id="avatarContainer" class="avatar-box" title="Klik karakter untuk menyapa!"></div>
+            <p id="characterCaption" class="character-caption">
+              "Awal bulan nih, gas atur strategi biar gak makan mi instan di tanggal tua!"
+            </p>
+            <span class="poke-hint">👆 Klik karakter untuk bereaksi</span>
+
+            <!-- Tombol Mode Hemat Darurat saat saldo < 50% -->
+            <button id="saveModeBtn" class="btn btn-save-mode hidden">
+              <span>🍜</span> Mode Hemat Darurat: Masak Mie & Air Putih (+Hemat Rp 15rb)
+            </button>
+          </div>
+
+          <!-- Balance & Floating Deduction Container -->
+          <div class="balance-section">
+            <span class="balance-label">Sisa Anggaran Bulan Ini</span>
+            <div class="balance-wrapper">
+              <h2 id="balanceDisplay" class="balance-amount">Rp 1.000.000</h2>
+              <div id="floatingContainer" class="floating-container"></div>
+            </div>
+            <p class="spent-info">
+              Total terpakai: <strong id="spentDisplay">Rp 0</strong> dari <span id="initialDisplay">Rp 1.000.000</span>
+            </p>
+          </div>
+
+          <!-- Animated Wallet Health Bar -->
+          <div class="health-bar-wrapper">
+            <div class="health-meta">
+              <span>Kesehatan Dompet</span>
+              <span id="healthPercent">100%</span>
+            </div>
+            <div class="progress-track">
+              <div id="healthBarFill" class="progress-fill safe" style="width: 100%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Smart Financial Advice Card -->
+        <section class="card advice-card">
+          <div class="advice-header">
+            <span>💡</span>
+            <h3>Analisis & Saran Cerdas</h3>
+          </div>
+          <p id="adviceText" class="advice-text">
+            Mulai klik pilihan pengeluaran harian di sebelah kanan untuk melihat simulasi ketahanan anggaranmu selama 30 hari.
+          </p>
+        </section>
+      </div>
+
+      <!-- Right Column: Interactive Daily Expenses & Log -->
+      <div class="right-column">
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h3>Simulasi Pengeluaran Harian</h3>
+              <p class="section-desc">Klik aktivitas di bawah untuk menyimulasikan belanja harian anak kos</p>
+            </div>
+          </div>
+
+          <div class="expense-grid">
+            <button class="expense-item" data-name="Masak Sendiri" data-cost="10000" data-type="needs">
+              <div class="expense-icon bg-green">🍳</div>
+              <div class="expense-info">
+                <span class="expense-title">Masak Sendiri</span>
+                <span class="expense-tag tag-needs">Hemat • Kebutuhan</span>
+              </div>
+              <span class="expense-price">-Rp 10rb</span>
+            </button>
+
+            <button class="expense-item" data-name="Makan Warteg" data-cost="15000" data-type="needs">
+              <div class="expense-icon bg-blue">🍛</div>
+              <div class="expense-info">
+                <span class="expense-title">Makan Warteg</span>
+                <span class="expense-tag tag-needs">Pokok • Kebutuhan</span>
+              </div>
+              <span class="expense-price">-Rp 15rb</span>
+            </button>
+
+            <button class="expense-item" data-name="Kopi Kekinian" data-cost="25000" data-type="wants">
+              <div class="expense-icon bg-amber">🧋</div>
+              <div class="expense-info">
+                <span class="expense-title">Kopi Kekinian</span>
+                <span class="expense-tag tag-wants">Impulsif • Keinginan</span>
+              </div>
+              <span class="expense-price">-Rp 25rb</span>
+            </button>
+
+            <button class="expense-item" data-name="Bensin / Ojol" data-cost="20000" data-type="needs">
+              <div class="expense-icon bg-indigo">🛵</div>
+              <div class="expense-info">
+                <span class="expense-title">Bensin / Ojol</span>
+                <span class="expense-tag tag-needs">Transport • Kebutuhan</span>
+              </div>
+              <span class="expense-price">-Rp 20rb</span>
+            </button>
+
+            <button class="expense-item" data-name="Nongkrong / Jajan" data-cost="45000" data-type="wants">
+              <div class="expense-icon bg-rose">🍔</div>
+              <div class="expense-info">
+                <span class="expense-title">Nongkrong / Jajan</span>
+                <span class="expense-tag tag-wants">Hiburan • Keinginan</span>
+              </div>
+              <span class="expense-price">-Rp 45rb</span>
+            </button>
+
+            <button class="expense-item" data-name="Kuota & Print Tugas" data-cost="30000" data-type="needs">
+              <div class="expense-icon bg-purple">📚</div>
+              <div class="expense-info">
+                <span class="expense-title">Kuota & Print Tugas</span>
+                <span class="expense-tag tag-needs">Kuliah • Kebutuhan</span>
+              </div>
+              <span class="expense-price">-Rp 30rb</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Transaction History Log + Filter & Undo -->
+        <section class="card history-card">
+          <div class="section-header history-header">
+            <div class="history-title-group">
+              <h3>Riwayat Simulasi</h3>
+              <span id="txCount" class="tx-badge">0 transaksi</span>
+            </div>
+            <div class="history-controls">
+              <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">Semua</button>
+                <button class="filter-btn" data-filter="needs">Kebutuhan</button>
+                <button class="filter-btn" data-filter="wants">Keinginan</button>
+              </div>
+              <button id="undoBtn" class="btn btn-outline btn-sm" title="Batalkan aksi terakhir">
+                ↩️ Undo
+              </button>
+            </div>
+          </div>
+
+          <ul id="historyList" class="history-list">
+            <li class="empty-history">Belum ada pengeluaran yang disimulasikan.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    
+    <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <strong>KosFlow</strong> — Simulator Manajemen Keuangan Mahasiswa Berbasis Multimedia Interaktif
+        <p class="footer-note">Catatan: Seluruh nominal dan skenario pada aplikasi ini bersifat simulasi edukatif.</p>
+      </div>
+      <div class="footer-right">
+        <span>Referensi Video: <a href="https://youtu.be/sgCc1DhdsUc" target="_blank" rel="noopener noreferrer">Practical Wisdom</a></span>
+        <span>•</span>
+        <span>Proyek Teknologi Multimedia 2026</span>
+      </div>
+    </div>
+  </footer>
+
+<!-- Video Tips Modal -->
+<div id="videoModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3>🎬 Strategi Mengatur Uang Kos (50/30/20)</h3>
+        <p>Panduan singkat membagi pos anggaran bulanan agar aman sampai akhir bulan</p>
+      </div>
+      <button id="closeVideoBtn" class="close-btn" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div class="video-wrapper">
+      <video id="tipsVideo" controls preload="metadata">
+        <source
+          id="videoSource"
+          src="assets/video/Managing Your Money Using The 50-30-20 Rule - Practical Wisdom - Interesting Ideas.mp4"
+          type="video/mp4"
+        />
+        Browser kamu tidak mendukung pemutar video HTML5.
+      </video>
+      <div id="videoFallback" class="video-fallback hidden">
+        <div class="fallback-icon">🎥</div>
+        <h4>Video Panduan Tidak Ditemukan</h4>
+        <p>Pastikan file video tersedia di dalam folder <code>assets/video/</code>.</p>
+      </div>
+    </div>
+
+    <p class="video-credit">
+      Sumber Video: <strong>Practical Wisdom - Interesting Ideas</strong> —
+      <a href="https://youtu.be/sgCc1DhdsUc" target="_blank" rel="noopener noreferrer">
+        Managing Your Money Using The 50-30-20 Rule (YouTube)
+      </a>
+    </p>
+
+    <div class="tips-summary">
+      <div class="tip-pill">
+        <strong>50% Kebutuhan Pokok</strong>
+        <span>Makan harian, transport kampus, kuota, dan listrik/air.</span>
+      </div>
+      <div class="tip-pill">
+        <strong>30% Keinginan</strong>
+        <span>Ngopi, jajan, dan hiburan akhir pekan secukupnya.</span>
+      </div>
+      <div class="tip-pill">
+        <strong>20% Tabungan Darurat</strong>
+        <span>Sisihkan di awal bulan untuk kebutuhan mendadak.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
