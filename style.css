@@ -969,3 +969,132 @@ body {
 .footer-right a:hover {
   text-decoration: underline;
 }
+
+/* Notifikasi Toast Peringatan Saldo */
+.toast-alert {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1.5px solid #fca5a5;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(185, 28, 28, 0.15);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast-alert.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN (TABLET & SMARTPHONE)
+   ========================================= */
+
+   @media (max-width: 900px) {
+    /* Ubah layout 2 kolom utama menjadi 1 kolom penuh */
+    .main-grid,
+    .dashboard-grid,
+    .content-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+  
+  @media (max-width: 600px) {
+    body {
+      padding: 12px;
+    }
+  
+    /* Rapikan Navbar agar logo tidak tergencet tombol */
+    /* Perkecil elemen di dalam Header/Navbar agar pas di layar HP */
+    .navbar {
+      padding: 10px 12px !important;
+      gap: 8px !important;
+    }
+
+    .navbar h1,
+    .navbar .brand-title {
+      font-size: 1rem !important;
+      line-height: 1.2;
+    }
+
+    .navbar p,
+    .navbar span {
+      font-size: 0.65rem !important;
+      white-space: nowrap;
+    }
+
+    .navbar button {
+      padding: 6px 9px !important;
+      font-size: 0.72rem !important;
+      gap: 4px !important;
+    }
+  }
+  
+    .nav-actions,
+    .header-actions,
+    .audio-controls {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  
+    .nav-actions button,
+    .header-actions button {
+      flex: 1 1 auto;
+      justify-content: center;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+    }
+  
+    /* Rapikan Setup Bar (Uang Saku, Pengali, Lanjut Hari) */
+    .setup-bar,
+    .controls-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+  
+    .setup-group,
+    .control-group {
+      flex-wrap: wrap;
+      width: 100%;
+    }
+  
+    /* Sesuaikan ukuran angka saldo agar tidak kepanjangan di HP kecil */
+    #balanceDisplay,
+    .balance-amount {
+      font-size: 1.85rem !important;
+    }
+  
+    /* Kartu pengeluaran 1 kolom penuh di layar HP */
+    .expense-grid,
+    .expenses-list {
+      grid-template-columns: 1fr !important;
+    }
+  
+    /* Modal Video pas di layar HP */
+    .modal-content,
+    .video-modal-card {
+      width: 94% !important;
+      padding: 16px !important;
+      margin: 16px auto;
+    }
+  
+    /* Footer rata tengah & menumpuk rapi */
+    footer,
+    .footer {
+      flex-direction: column;
+      text-align: center;
+      gap: 8px;
+    }
+  }
