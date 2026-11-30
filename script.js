@@ -430,6 +430,25 @@ document.querySelectorAll(".mult-pill").forEach((pill) => {
   });
 });
 
+// Fungsi pemuncul notifikasi kecil (Toast)
+let toastTimer;
+function showToast(message) {
+  let toast = document.getElementById("kosflowToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "kosflowToast";
+    toast.className = "toast-alert";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
 // Klik Kartu Pengeluaran
 document.querySelectorAll(".expense-item").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -437,6 +456,29 @@ document.querySelectorAll(".expense-item").forEach((btn) => {
     const cost = parseInt(btn.dataset.cost, 10) * state.multiplier;
     const type = btn.dataset.type;
     const label = state.multiplier > 1 ? `${baseName} (${state.multiplier}x)` : baseName;
+
+    // Cek apakah sisa saldo cukup sebelum transaksi diproses
+    if (state.currentBalance < cost) {
+      if (typeof playSfx === "function") playSfx("warning");
+
+      // Tampilkan notifikasi kecil di atas layar
+      showToast(`⚠️ Saldo tidak cukup! Butuh ${formatRupiah(cost)}, sisa ${formatRupiah(state.currentBalance)}.`);
+
+      const walletCard = document.querySelector(".wallet-card, #walletCard");
+      if (walletCard) {
+        walletCard.classList.remove("shake");
+        void walletCard.offsetWidth;
+        walletCard.classList.add("shake");
+      }
+
+      const quoteEl = document.querySelector("#characterQuote, .character-quote");
+      if (quoteEl) {
+        quoteEl.textContent = `"Waduh, saldo kurang! Butuh ${formatRupiah(cost)} buat ${label}, sisa uangmu tinggal ${formatRupiah(state.currentBalance)}."`;
+      }
+
+      return; // Batalkan transaksi
+    }
+
     applyDelta(label, -cost, type);
   });
 });
